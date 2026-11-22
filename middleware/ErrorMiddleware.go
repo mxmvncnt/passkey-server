@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"passkey-server/utils/apierror"
 	"passkey-server/utils/logger"
-	"runtime/debug"
 
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -19,12 +18,12 @@ func ErrorHandler(h func(w http.ResponseWriter, r *http.Request) error) http.Han
 				err.Send(w)
 				logger.Errorf("[ErrorMiddleware] ApiError thrown: %v", *err)
 			default:
-				logger.Errorf("Unexpected exception caught: %v (%s %s)", err, r.Method, r.URL.Path)
+				logger.Errorf("[ErrorMiddleware] Unexpected error on %s %s: %s", r.Method, r.URL.Path, err.Error())
 				var pgErr *pgconn.PgError
 				if errors.As(err, &pgErr) {
-					logger.Errorf("Postgres error: code=%s message=%s detail=%s hint=%s where=%s", pgErr.Code, pgErr.Message, pgErr.Detail, pgErr.Hint, pgErr.Where)
+					logger.Errorf("[ErrorMiddleware] Postgres error: code=%s message=%q detail=%q hint=%q position=%d table=%q column=%q constraint=%q",
+						pgErr.Code, pgErr.Message, pgErr.Detail, pgErr.Hint, pgErr.Position, pgErr.TableName, pgErr.ColumnName, pgErr.ConstraintName)
 				}
-				logger.Errorf("Stack Trace:\n%s\n", debug.Stack())
 				apierror.NewApiError(
 					http.StatusInternalServerError,
 					"UNEXPECTED_ERROR",
