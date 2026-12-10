@@ -3,7 +3,7 @@
     <p style="margin: 0 0 1rem">
       <RouterLink to="/" style="color: inherit">← Home</RouterLink>
     </p>
-    <h2>Welcome back, {{ user?.Name }}</h2>
+    <h2>Welcome back</h2>
     <button @click="addPasskey">Register new passkey</button>
     <ul v-for="credential in credentials">
       <li>
@@ -26,8 +26,7 @@ import {startRegistration} from "@simplewebauthn/browser";
 
 export interface ApiUser {
   ID: string
-  Name: string
-  DisplayName?: string
+  WebauthnName: string
 }
 
 export interface Credential {
