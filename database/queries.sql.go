@@ -12,12 +12,12 @@ import (
 )
 
 const createCredential = `-- name: CreateCredential :exec
-INSERT INTO webauthn_credentials (id, user_id, nickname, public_key, attestation_type, aaguid, sign_count, transports, user_present_flag, user_verified_flag, backup_eligible_flag, backup_state_flag, clone_warning)
+INSERT INTO webauthn_credentials (credential_id, user_id, nickname, public_key, attestation_type, aaguid, sign_count, transports, user_present_flag, user_verified_flag, backup_eligible_flag, backup_state_flag, clone_warning)
 VALUES ($1::bytea, $2::uuid, $3::text, $4::bytea, $5::text, $6::uuid, $7::bigint, $8::text[], $9::boolean, $10::boolean, $11::boolean, $12::boolean, $13::boolean)
 `
 
 type CreateCredentialParams struct {
-	ID                 []byte
+	CredentialID       []byte
 	UserID             uuid.UUID
 	Nickname           string
 	PublicKey          []byte
@@ -34,7 +34,7 @@ type CreateCredentialParams struct {
 
 func (q *Queries) CreateCredential(ctx context.Context, arg CreateCredentialParams) error {
 	_, err := q.db.Exec(ctx, createCredential,
-		arg.ID,
+		arg.CredentialID,
 		arg.UserID,
 		arg.Nickname,
 		arg.PublicKey,
@@ -98,7 +98,7 @@ func (q *Queries) IsUserExists(ctx context.Context, webauthnName string) (bool, 
 }
 
 const listCredentialsForUser = `-- name: ListCredentialsForUser :many
-SELECT id, user_id, nickname, public_key, attestation_type, aaguid, sign_count, transports, user_present_flag, user_verified_flag, backup_eligible_flag, backup_state_flag, clone_warning, created_at, last_used_at
+SELECT id, credential_id, user_id, nickname, public_key, attestation_type, aaguid, sign_count, transports, user_present_flag, user_verified_flag, backup_eligible_flag, backup_state_flag, clone_warning, created_at, last_used_at
 FROM webauthn_credentials
 WHERE user_id = $1::uuid
 `
@@ -114,6 +114,7 @@ func (q *Queries) ListCredentialsForUser(ctx context.Context, userID uuid.UUID) 
 		var i WebauthnCredential
 		if err := rows.Scan(
 			&i.ID,
+			&i.CredentialID,
 			&i.UserID,
 			&i.Nickname,
 			&i.PublicKey,
@@ -142,15 +143,15 @@ func (q *Queries) ListCredentialsForUser(ctx context.Context, userID uuid.UUID) 
 const updateSignCountForCredential = `-- name: UpdateSignCountForCredential :exec
 UPDATE webauthn_credentials
 SET sign_count = $1::bigint, last_used_at = NOW()
-WHERE id = $2::bytea
+WHERE credential_id = $2::bytea
 `
 
 type UpdateSignCountForCredentialParams struct {
-	SignCount int64
-	ID        []byte
+	SignCount    int64
+	CredentialID []byte
 }
 
 func (q *Queries) UpdateSignCountForCredential(ctx context.Context, arg UpdateSignCountForCredentialParams) error {
-	_, err := q.db.Exec(ctx, updateSignCountForCredential, arg.SignCount, arg.ID)
+	_, err := q.db.Exec(ctx, updateSignCountForCredential, arg.SignCount, arg.CredentialID)
 	return err
 }

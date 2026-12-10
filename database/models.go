@@ -17,7 +17,8 @@ type User struct {
 }
 
 type WebauthnCredential struct {
-	ID                 []byte
+	ID                 uuid.UUID
+	CredentialID       []byte
 	UserID             uuid.UUID
 	Nickname           pgtype.Text
 	PublicKey          []byte

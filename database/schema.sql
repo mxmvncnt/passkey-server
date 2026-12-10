@@ -6,7 +6,8 @@ CREATE TABLE users
 
 CREATE TABLE webauthn_credentials
 (
-    id                   BYTEA PRIMARY KEY,
+    id                   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    credential_id        BYTEA       UNIQUE NOT NULL,
     user_id              UUID        NOT NULL REFERENCES users (id) ON DELETE CASCADE,
     nickname             TEXT,
     public_key           BYTEA       NOT NULL,
