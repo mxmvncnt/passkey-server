@@ -90,7 +90,7 @@ func (handler *RoutesHandler) FinishRegistrationForExistingUser(w http.ResponseW
 	aaguidAsUuid, err := uuid.FromBytes(credential.Authenticator.AAGUID)
 
 	err = handler.db.CreateCredential(r.Context(), database.CreateCredentialParams{
-		ID:                 credential.ID,
+		CredentialID:       credential.ID,
 		UserID:             data.User.ID,
 		Nickname:           "",
 		PublicKey:          credential.PublicKey,

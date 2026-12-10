@@ -58,7 +58,7 @@ func (handler *RoutesHandler) FinishLogin(w http.ResponseWriter, r *http.Request
 			}
 
 			credentials[i] = webauthn.Credential{
-				ID:        c.ID,
+				ID:        c.CredentialID,
 				PublicKey: c.PublicKey,
 				Transport: transports,
 				Flags: webauthn.CredentialFlags{
@@ -108,8 +108,8 @@ func (handler *RoutesHandler) FinishLogin(w http.ResponseWriter, r *http.Request
 	}
 
 	err = handler.db.UpdateSignCountForCredential(r.Context(), database.UpdateSignCountForCredentialParams{
-		ID:        credential.ID,
-		SignCount: int64(credential.Authenticator.SignCount),
+		CredentialID: credential.ID,
+		SignCount:    int64(credential.Authenticator.SignCount),
 	})
 	if err != nil {
 		return err
