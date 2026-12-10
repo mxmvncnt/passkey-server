@@ -4,7 +4,6 @@ import { useRouter } from 'vue-router'
 import { startAuthentication } from '@simplewebauthn/browser'
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser'
 import { API_BASE, JSON_HEADERS } from '../config'
-import type { ApiUser } from '../views/UserView.vue'
 
 const router = useRouter()
 const busy = ref(false)
@@ -33,14 +32,14 @@ async function login() {
     const finishUrl = new URL(`${API_BASE}/passkey/login/finish`)
     finishUrl.searchParams.append('session_id', optionsJSON.session_id)
 
-    const result = (await fetch(finishUrl, {
+    const userID = (await fetch(finishUrl, {
       method: 'POST',
       headers: JSON_HEADERS,
       body: JSON.stringify(cred),
-    }).then((r) => r.json())) as ApiUser
+    }).then((r) => r.json())) as string
 
-    console.log('login finish', result)
-    await router.push({ path: `user/${result.ID}` })
+    console.log('login finish', userID)
+    await router.push({ path: `user/${userID}` })
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
     console.error(e)
