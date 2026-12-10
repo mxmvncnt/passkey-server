@@ -17,6 +17,9 @@ func (handler *RoutesHandler) GetCredentialsList(w http.ResponseWriter, r *http.
 	}
 
 	credentials, err := handler.db.ListCredentialsForUser(r.Context(), userID)
+	if err != nil {
+		return err
+	}
 	utils.SendJsonResponse(w, http.StatusOK, credentials)
 	return nil
 }
@@ -28,7 +31,7 @@ func (handler *RoutesHandler) DeleteCredential(w http.ResponseWriter, r *http.Re
 		return err
 	}
 
-	credentialIDParam := r.PathValue("credentialIDParam")
+	credentialIDParam := r.PathValue("credentialID")
 	credentialID, err := uuid.Parse(credentialIDParam)
 	if err != nil {
 		return err
@@ -38,5 +41,14 @@ func (handler *RoutesHandler) DeleteCredential(w http.ResponseWriter, r *http.Re
 		UserID: userID,
 		ID:     credentialID,
 	})
-	return err
+	if err != nil {
+		return err
+	}
+
+	credentials, err := handler.db.ListCredentialsForUser(r.Context(), userID)
+	if err != nil {
+		return err
+	}
+	utils.SendJsonResponse(w, http.StatusOK, credentials)
+	return nil
 }

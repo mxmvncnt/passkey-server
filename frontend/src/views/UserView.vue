@@ -95,7 +95,7 @@ async function deletePasskey(credential: Credential) {
   error.value = null
   busy.value = true
   try {
-    credentials.value = await fetch(`${API_BASE}/credentials/${user.value}/${credential.ID}`, {
+    credentials.value = await fetch(`${API_BASE}/credentials/${user.value?.ID}/${credential.ID}`, {
       method: 'DELETE',
       headers: JSON_HEADERS,
     }).then((r) => r.json()) as Credential[];
