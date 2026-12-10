@@ -11,6 +11,7 @@
         <p>Created at: {{credential.CreatedAt}}</p>
         <p>Last used at: {{credential.LastUsedAt}}</p>
         <p>Authenticator: {{getAuthenticatorName(credential.Aaguid)}}</p>
+        <button @click="deletePasskey(credential)">delete</button>
       </li>
     </ul>
   </main>
@@ -82,6 +83,22 @@ async function addPasskey() {
     console.log('add finish', result)
     if (!result.ok) throw new Error(`add finish failed: ${result.status}`)
     alert('c bon tu px te connecter avec mtn')
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : String(e)
+    console.error(e)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function deletePasskey(credential: Credential) {
+  error.value = null
+  busy.value = true
+  try {
+    credentials.value = await fetch(`${API_BASE}/credentials/${user.value}/${credential.ID}`, {
+      method: 'DELETE',
+      headers: JSON_HEADERS,
+    }).then((r) => r.json()) as Credential[];
   } catch (e) {
     error.value = e instanceof Error ? e.message : String(e)
     console.error(e)

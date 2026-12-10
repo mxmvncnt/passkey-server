@@ -1,8 +1,8 @@
 package routes
 
 import (
-	"encoding/json"
 	"net/http"
+	"passkey-server/database"
 	"passkey-server/utils"
 
 	"github.com/google/uuid"
@@ -22,14 +22,21 @@ func (handler *RoutesHandler) GetCredentialsList(w http.ResponseWriter, r *http.
 }
 
 func (handler *RoutesHandler) DeleteCredential(w http.ResponseWriter, r *http.Request) error {
-	var requestBody struct {
-		UserID       string `json:"user_id"`
-		CredentialID string `json:"credential_id"`
-	}
-
-	decoder := json.NewDecoder(r.Body)
-	if err := decoder.Decode(&requestBody); err != nil {
+	userIDParam := r.PathValue("userID")
+	userID, err := uuid.Parse(userIDParam)
+	if err != nil {
 		return err
 	}
-	return nil
+
+	credentialIDParam := r.PathValue("credentialIDParam")
+	credentialID, err := uuid.Parse(credentialIDParam)
+	if err != nil {
+		return err
+	}
+
+	err = handler.db.DeleteCredential(r.Context(), database.DeleteCredentialParams{
+		UserID: userID,
+		ID:     credentialID,
+	})
+	return err
 }

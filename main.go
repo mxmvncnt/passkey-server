@@ -56,6 +56,8 @@ func main() {
 	router.HandleFunc("GET /credentials/{userID}/list", middleware.Combined(routesHandler.GetCredentialsList))
 	router.HandleFunc("GET /users/{userID}", middleware.Combined(routesHandler.GetUser))
 
+	router.HandleFunc("DELETE /credentials/{userID}/{credentialID}", middleware.Combined(routesHandler.DeleteCredential))
+
 	logger.Info("Server started on http://" + config.ServerHostname + ":" + config.ServerPort)
 	handler := cors.AllowAll().Handler(router)
 	err = http.ListenAndServe(config.ServerHostname+":"+config.ServerPort, handler)
