@@ -3,6 +3,8 @@ package config
 import (
 	"os"
 	"strings"
+
+	"github.com/joho/godotenv"
 )
 
 const (
@@ -13,6 +15,8 @@ const (
 	LogLevelFatal = 4
 )
 
+var _ = godotenv.Load()
+
 // Config config (lol)
 
 var ConfigName = thisOrThat(os.Getenv("CONFIG_NAME"), "DEFAULT-NO-CONFIG")
@@ -20,6 +24,7 @@ var ConfigName = thisOrThat(os.Getenv("CONFIG_NAME"), "DEFAULT-NO-CONFIG")
 // Logging config
 
 var LogLevel = getLogLevel(os.Getenv("LOG_LEVEL"))
+var OtlpLogEndpoint = os.Getenv("OTLP_LOG_ENDPOINT")
 
 // Web server config
 

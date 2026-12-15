@@ -7,6 +7,7 @@ import (
 	"passkey-server/database"
 	"passkey-server/middleware"
 	"passkey-server/routes"
+	"passkey-server/utils"
 	"passkey-server/utils/logger"
 
 	"github.com/go-webauthn/webauthn/webauthn"
@@ -16,6 +17,8 @@ import (
 )
 
 func main() {
+	defer logger.ShutdownOtelLogger()
+
 	router := http.NewServeMux()
 
 	logger.Infof("Loaded config `%s`", config.ConfigName)
@@ -44,6 +47,8 @@ func main() {
 
 	routesHandler := routes.NewRoutesHandler(queries, webAuthn)
 	router.HandleFunc("GET /ping", middleware.Combined(routesHandler.Ping))
+	router.HandleFunc("POST /shutdown", middleware.Combined(routesHandler.ShutdownServer))
+
 	router.HandleFunc("POST /passkey/register/begin", middleware.Combined(routesHandler.BeginRegistrationForNewUser))
 	router.HandleFunc("POST /passkey/register/finish", middleware.Combined(routesHandler.FinishRegistrationForNewUser))
 
@@ -60,9 +65,16 @@ func main() {
 
 	logger.Info("Server started on http://" + config.ServerHostname + ":" + config.ServerPort)
 	handler := cors.AllowAll().Handler(router)
-	err = http.ListenAndServe(config.ServerHostname+":"+config.ServerPort, handler)
-	if err != nil {
+
+	utils.Server = &http.Server{
+		Addr: config.ServerHostname+":"+config.ServerPort,
+		Handler: handler,
+	}
+
+	err = utils.Server.ListenAndServe()
+	if err != nil && err != http.ErrServerClosed {
 		logger.Fatalf("Failed to start server: %v", err)
 		return
 	}
+	logger.Info("Server closed")
 }
