@@ -1,11 +1,10 @@
--- +goose Up
-CREATE TABLE IF NOT EXISTS users
+CREATE TABLE users
 (
     id            UUID PRIMARY KEY,
     webauthn_name TEXT -- unique name used for webauthn reasons
 );
 
-CREATE TABLE IF NOT EXISTS webauthn_credentials
+CREATE TABLE webauthn_credentials
 (
     id                   UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
     credential_id        BYTEA       UNIQUE NOT NULL,
@@ -25,9 +24,4 @@ CREATE TABLE IF NOT EXISTS webauthn_credentials
     last_used_at         TIMESTAMPTZ
 );
 
-CREATE INDEX IF NOT EXISTS idx_webauthn_credentials_user_id ON webauthn_credentials (user_id);
-
--- +goose Down
-DROP INDEX IF EXISTS idx_webauthn_credentials_user_id;
-DROP TABLE IF EXISTS webauthn_credentials;
-DROP TABLE IF EXISTS users;
+CREATE INDEX idx_webauthn_credentials_user_id ON webauthn_credentials (user_id);

@@ -1,11 +1,13 @@
 # Database
 General documentation relating to the database.Database
 
-## Schema & Migrations
-All that is required to run this project is a PostgreSQL instance. Database schema migrations are managed with [goose](https://github.com/pressly/goose) in [database/migrations](../database/migrations) and run automatically on server startup.
+## Schema
+All that is required to run this project is a PostgreSQL instance with the table defined in [schema.sql](../database/schema.sql)
 
-### Integrating with an existing Users table
-If you are integrating this project into an existing database with a custom Users table, update the foreign key reference in [00001_initial_schema.sql](../database/migrations/00001_initial_schema.sql) to match your Users table and user ID column. For example:
+### Creating the new table
+You will need to create a new SQL table in your Postgres schema to use this project. Before you create the table defined
+in the `database/schema.sql` file, you need to first change the values that will relate to your Users table and user ID
+columns. For example:
 
 ```sql
 CREATE TABLE webauthn_credentials
