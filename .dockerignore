@@ -9,6 +9,7 @@ LICENSE
 README.md
 
 database/**/*.go
+!database/migrate.go
 frontend
 
 */**.env

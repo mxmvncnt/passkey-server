@@ -32,6 +32,12 @@ func main() {
 	dbErr = dbPool.Ping(context.Background())
 	if dbErr != nil {
 		logger.Fatalf("Failed to connect to database: %v", dbErr)
+		return
+	}
+
+	if err := database.RunMigrations(context.Background(), dbPool); err != nil {
+		logger.Fatalf("Failed to run database migrations: %v", err)
+		return
 	}
 
 	var err error
